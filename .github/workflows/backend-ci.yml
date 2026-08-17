@@ -1,0 +1,68 @@
+name: backend-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build, Test & Package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Restore
+        run: dotnet restore GameBackend.sln
+
+      - name: Build
+        run: dotnet build GameBackend.sln --configuration Release --no-restore
+
+      - name: Test
+        run: dotnet test GameBackend.sln --configuration Release --no-build --logger "trx;LogFileName=test-results.trx"
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: '**/test-results.trx'
+
+      - name: Publish Azure Functions project
+        run: dotnet publish src/GameBackend/GameBackend.csproj --configuration Release --no-build --output ./publish
+
+      - name: Upload Functions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gamebackend-functions
+          path: ./publish
+
+  validate-iac:
+    name: Validate Bicep
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure CLI - bicep build (lint/compile check)
+        uses: azure/CLI@v2
+        with:
+          inlineScript: |
+            az bicep install
+            az bicep build --file infra/main.bicep
+
+  # Deployment is intentionally NOT part of the PR pipeline. A real rollout would add a
+  # separate, environment-gated workflow (e.g. triggered on tags or manual dispatch) that
+  # uses `az deployment group create` with the appropriate `.bicepparam` file, protected by
+  # GitHub Environments / required reviewers, and using OIDC federated credentials rather
+  # than long-lived secrets.

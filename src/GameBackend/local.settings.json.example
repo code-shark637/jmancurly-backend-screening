@@ -1,0 +1,11 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "ENVIRONMENT": "local",
+    "PLAYFAB_TITLE_ID": "TEST_TITLE",
+    "DAILY_REWARD_AMOUNT": "50",
+    "DAILY_REWARD_CURRENCY_ID": "currency.soft"
+  }
+}

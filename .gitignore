@@ -1,0 +1,22 @@
+## .NET
+bin/
+obj/
+*.user
+
+## Azure Functions local settings (never commit real secrets)
+local.settings.json
+
+## Terraform
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/.terraform.lock.hcl
+
+## IDE
+.vs/
+.vscode/
+*.swp
+
+## OS
+.DS_Store
+Thumbs.db
